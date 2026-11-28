@@ -1,6 +1,9 @@
 #----------------------------------IMPORTS--------------------------------------------
 import time
 
+
+
+
 #For the load cell
 import board
 import digitalio
@@ -17,11 +20,15 @@ import synthio
 import audiomixer
 import math
 
-#for the dial
-import rotaryio
 
-from adafruit_hx711.analog_in import AnalogIn
+#for the potentiometer
+from analogio import AnalogIn as PotentiometerAnalogIn
+
+
+from adafruit_hx711.analog_in import AnalogIn as HX711AnalogIn
 from adafruit_hx711.hx711 import HX711
+
+
 
 #------------------------------VARIABLES------------------------------------------
 
@@ -32,8 +39,8 @@ clock = digitalio.DigitalInOut(board.SCL)
 clock.direction = digitalio.Direction.OUTPUT
 
 hx711 = HX711(data, clock)
-channel_a = AnalogIn(hx711, HX711.CHAN_A_GAIN_128)
-# channel_b = AnalogIn(hx711, HX711.CHAN_B_GAIN_32)
+channel_a = HX711AnalogIn(hx711, HX711.CHAN_A_GAIN_128)
+# channel_b = HX711AnalogIn(hx711, HX711.CHAN_B_GAIN_32)
 
 #the average reading when there's nothing on the scale. Calibration for 5kg load cell
 resetValue = 504700
@@ -45,6 +52,11 @@ mass = 0
 
 # AUDIO
 
+#VOLUME
+potentiometer = PotentiometerAnalogIn(board.A0)  # potentiometer connected to A0, power & ground
+potentiometerNote = 82
+potentiometerPrevious = potentiometer.value
+
 #Audio synth
 audio = audiobusio.I2SOut(bit_clock=board.A3, word_select=board.A2, data=board.A1)
 #mixer = audiomixer.Mixer(sample_rate=44100, buffer_size=2048)
@@ -54,8 +66,8 @@ synth = synthio.Synthesizer(sample_rate=44100)
 audio.play(mixer)
 mixer.voice[0].play(synth)
 volumeModifier = 0
-mixer.voice[0].level = 0.1 + volumeModifier # volume
-mixer.voice[1].level = 0.9 + volumeModifier # tare volume
+mixer.voice[0].level = potentiometer.value/500000 # volume
+mixer.voice[1].level = potentiometer.value/50000 # tare volume
 
 
 #For the screaming
@@ -66,6 +78,8 @@ minTimeBeeps = 0.2 #when nothing on scale
 timeBetweenBeeps = 0.2
 maxTimeBeeps = 0.05 #when goal reached
 slopeTimeBeeps = (maxTimeBeeps - minTimeBeeps)/100
+
+
 
 #on startup
 #little wakeup song
@@ -82,7 +96,7 @@ targetmL = 100
 nbMeasure = 12
 
 #Reset Button
-resetButton = digitalio.DigitalInOut(board.A0)
+resetButton = digitalio.DigitalInOut(board.MISO) #switched to MISO because i needed an analog pin for the potentiometer
 resetButton.direction = digitalio.Direction.INPUT
 resetButton.pull = digitalio.Pull.UP
 
@@ -119,10 +133,7 @@ button100.pull = digitalio.Pull.UP
 button100SongNote1 = 81
 button100SongNote2 = 83
 
-#DIAL
-encoder = rotaryio.IncrementalEncoder(board.MISO, board.MOSI)
-lastPosition = encoder.position
-dialNote = 82
+
 
 
 #--------------------------CODE-----------------------------------------------------
@@ -302,20 +313,20 @@ while True:
         print("end song")
 
     if startupSequence == False:
-        #dial------
-        position = encoder.position
-        if position != lastPosition:
-            lastPosition = position
-            volumeModifier1 = lastPosition/100
-            volumeModifier2 = lastPosition/10
-            mixer.voice[0].level = 0.1 + volumeModifier1 # volume
-            mixer.voice[1].level = 0.9 + volumeModifier2 # tare volume
+        #volume------
+        position = potentiometer.value
+        if position > potentiometerPrevious + 3000 or position < potentiometerPrevious - 3000:
+            potentiometerPrevious = position
+            volumeModifier1 = potentiometerPrevious/400000
+            volumeModifier2 = potentiometerPrevious/40000
+            mixer.voice[0].level = volumeModifier1 # volume
+            mixer.voice[1].level = volumeModifier2 # tare volume
 
-            print(lastPosition)
+            print(potentiometerPrevious)
             
-            synth.press(dialNote)
+            synth.press(potentiometerNote)
             time.sleep(0.1)
-            synth.release(dialNote)
+            synth.release(potentiometerNote)
             
         # end dial----
 
@@ -360,7 +371,7 @@ while True:
         #play sound
     
             synth.press(note)  # midi note 65 = F4
-            time.sleep(0.1)
+            time.sleep(0)  
             synth.release(note)  # release the note we pressed
             time.sleep(timeBetweenBeeps)
         
