@@ -1,0 +1,45 @@
+/* ---- FONTS ---- */
+h1, h2, h3{
+    font-family: "Raleway", sans-serif;
+}
+
+p, li{
+    font-family: "Lato", sans-serif;
+}
+
+/* --- IMAGES --- */
+.scaleImages img{
+width: 19%;
+}
+
+/* --- SPACING --- */
+h1{
+        padding-top:5%;
+}
+
+li{
+    padding:5px;
+}
+
+.thin{
+    padding-left:10%;
+    padding-right:10%;
+}
+
+.userGuide{
+    background-color:black;
+    color:white;
+}
+.userGuide ol{
+    padding-left:15%;
+    padding-right:10%;
+    padding-bottom:5%;
+}
+
+.userGuide h2{
+   padding-left:10%;
+    padding-right:10%; 
+    padding-top: 5%;
+}
+
+
