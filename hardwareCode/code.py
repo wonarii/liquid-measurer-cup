@@ -1,9 +1,6 @@
 #----------------------------------IMPORTS--------------------------------------------
 import time
 
-
-
-
 #For the load cell
 import board
 import digitalio
@@ -24,7 +21,7 @@ import math
 #for the potentiometer
 from analogio import AnalogIn as PotentiometerAnalogIn
 
-
+#for the load cell
 from adafruit_hx711.analog_in import AnalogIn as HX711AnalogIn
 from adafruit_hx711.hx711 import HX711
 
@@ -43,11 +40,11 @@ channel_a = HX711AnalogIn(hx711, HX711.CHAN_A_GAIN_128)
 # channel_b = HX711AnalogIn(hx711, HX711.CHAN_B_GAIN_32)
 
 #the average reading when there's nothing on the scale. Calibration for 5kg load cell
-resetValue = 504700
+resetValue = 504700 # in y = mx+b, this is the b
 #512 500 at home
 #computation lab: 504700
 #how i calculate the mass
-slope = 376  ##536  #1500 
+slope = 376  #take y = mx+b, this is the m
 mass = 0
 
 # AUDIO
@@ -80,7 +77,6 @@ maxTimeBeeps = 0.05 #when goal reached
 slopeTimeBeeps = (maxTimeBeeps - minTimeBeeps)/100
 
 
-
 #on startup
 #little wakeup song
 startupSequence = True
@@ -90,7 +86,7 @@ note2 = 63
 note3 = 65
 
 #amount to be added to the cup (the max is 500ml)
-targetmL = 100
+targetmL = 0
 
 #how many times we measure to calibrate
 nbMeasure = 12
@@ -244,6 +240,10 @@ def confirm(targetmL):
     
     cents = (targetmL // 100) * 100 # get the cents numbers only and then get the complete number 
     rest = targetmL % 100 # the rest will be the 25, 50, 75 that will be added 
+
+    #making sure 0 doesn't crash our system.
+    if targetmL == 0:
+        talk("0.wav")
 
     if cents == 100:
         talk("100.wav")
