@@ -62,7 +62,6 @@ mixer = audiomixer.Mixer(voice_count=2, sample_rate=44100, channel_count=1, buff
 synth = synthio.Synthesizer(sample_rate=44100)
 audio.play(mixer)
 mixer.voice[0].play(synth)
-volumeModifier = 0
 mixer.voice[0].level = potentiometer.value/500000 # volume
 mixer.voice[1].level = potentiometer.value/50000 # tare volume
 
